@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AWS Serverless Feedback Application</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f8;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      padding: 30px;
+      background-color: white;
+    }
+
+    h1 {
+      color: #232f3e;
+    }
+
+    h2 {
+      margin-top: 40px;
+      color: #232f3e;
+    }
+
+    p {
+      line-height: 1.6;
+    }
+
+    ul {
+      line-height: 1.8;
+    }
+
+    .card {
+      background: #fafafa;
+      padding: 20px;
+      border-left: 5px solid #ff9900;
+      margin-bottom: 30px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    button {
+      background-color: #ff9900;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    button:hover {
+      background-color: #e68a00;
+    }
+
+    .status {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    footer {
+      margin-top: 50px;
+      font-size: 14px;
+      color: #666;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <h1>AWS Serverless Feedback Application</h1>
+
+  <div class="card">
+    <p>
+      This is a <strong>serverless cloud application</strong> built using
+      <strong>AWS managed services</strong>.
+      It demonstrates how modern web applications can be built without managing
+      servers, while remaining scalable, secure, and cost-efficient.
+    </p>
+  </div>
+
+  <h2> Architecture Overview</h2>
+  <ul>
+    <li><strong>Frontend:</strong> Static website hosted on Amazon S3</li>
+    <li><strong>API Layer:</strong> Amazon API Gateway (HTTP API)</li>
+    <li><strong>Backend:</strong> AWS Lambda (Python)</li>
+    <li><strong>Database:</strong> Amazon DynamoDB</li>
+  </ul>
+
+  <p>
+    When a user submits the form below, the request flows through
+    API Gateway to a Lambda function, which validates the input and
+    stores it in DynamoDB.
+  </p>
+
+  <h2> Why Serverless?</h2>
+  <ul>
+    <li>No servers to manage</li>
+    <li>Automatic scaling</li>
+    <li>Pay only for usage</li>
+    <li>Built entirely within AWS Free Tier</li>
+  </ul>
+
+  <h2> Submit Feedback</h2>
+
+  <form id="feedbackForm">
+    <input type="text" id="name" placeholder="Your Name" required />
+    <input type="email" id="email" placeholder="Your Email" required />
+    <textarea id="message" rows="4" placeholder="Your Message" required></textarea>
+    <button type="submit">Submit Feedback</button>
+  </form>
+
+  <div class="status" id="status"></div>
+
+  <footer>
+    <p>
+      Built using AWS S3, API Gateway, Lambda, and DynamoDB <br>
+      Serverless • Scalable • Free-Tier Friendly
+    </p>
+  </footer>
+
+</div>
+
+<script>
+  const API_URL = "https://sq53z15a6i.execute-api.ap-south-1.amazonaws.com/feedback";
+
+  document.getElementById("feedbackForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const payload = {
+      name: document.getElementById("name").value,
+      email: document.getElementById("email").value,
+      message: document.getElementById("message").value,
+      source: "frontend"
+    };
+
+    document.getElementById("status").innerText = "Submitting...";
+
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (response.ok) {
+        document.getElementById("status").innerText =
+          " Feedback submitted successfully!";
+        document.getElementById("feedbackForm").reset();
+      } else {
+        document.getElementById("status").innerText =
+          " Error submitting feedback.";
+      }
+    } catch (error) {
+      document.getElementById("status").innerText =
+        " Network error. Please try again.";
+    }
+  });
+</script>
+
+</body>
+</html>
